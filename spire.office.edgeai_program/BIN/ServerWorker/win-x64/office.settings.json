@@ -1,0 +1,62 @@
+{
+  // Deployment contract between this directory and Spire.Office.EdgeAI.Server. Office interprets the "Office"
+  // section - a closed whitelist, because a misspelled key would otherwise silently do nothing - plus
+  // exactly one key of the "Spire.Office.EdgeAI" section, Model. Every other key there is carried verbatim to
+  // the child process command line, which is why a new server option needs no change in this file.
+  "Office": {
+    // Executable to launch. A relative path is resolved against this file's directory.
+    "ServerPath": "ServerWorker/win-x64/Spire.Office.EdgeAI.Server.exe",
+
+    // Document-recognition host. It ships in ocrhost\, deliberately NOT beside the server: the server is
+    // self-contained and carries hostfxr.dll, and an apphost that finds one in its own directory loads that
+    // runtime instead of the machine-wide .NET - then fails with "No frameworks were found", because a
+    // self-contained payload has no shared framework to satisfy Microsoft.NETCore.App. A relative path here is
+    // resolved against the host application's directory (AppContext.BaseDirectory), not this file's directory,
+    // so a deployment whose application lives elsewhere should write an absolute path.
+    "OcrHostPath": "ServerWorker/win-x64/Spire.Office.EdgeAI.OcrHost.exe",
+
+    // Document-recognition models read from disk: vlm_encoder.onnx, vlm_decoder.onnx,
+    // vlm_tokenizer_mapping.json, the layout graph and the PP-OCR recogniser. These are NOT inside the
+    // embedded model.pack bundle (that one carries the layout and formula graphs only), so there is no
+    // default: leaving this null makes the host fail with "SPIRE_MODEL_DIR is not set" instead of guessing.
+    // A relative path is resolved against the host application's directory (AppContext.BaseDirectory).
+    "OcrModelDir": "models/ocr",
+
+    // Port the child process binds, and the port the reuse probe talks to.
+    "Port": 21080,
+
+    // Optional shared key. When set it is sent on every request and handed to the child process.
+    "ApiKey": null,
+
+    // Offline-provisioned weights: a .gguf file. When it exists it is used as-is and nothing is downloaded.
+    // Leave null to download to the default location below, or to use Spire.Office.EdgeAI:Model if it names a .gguf.
+    "ModelPath": null,
+
+    // Ordered download sources, first one that answers wins. Leave this key OUT to use the built-in pair:
+    // the official HuggingFace release first, ModelScope as the fallback, both pinned to the shipped
+    // SHA-256. Write [] to switch downloading off - the offline / intranet deployment's setting. A non-empty
+    // array replaces the built-in pair verbatim, and ExpectedSha256 then decides whether the file is checked.
+
+    // Expected SHA-256 (lowercase hex) of the downloaded weights; null skips verification.
+    "ExpectedSha256": null,
+
+    // Reuse-decision override, for an older server that does not publish /health.model_path_hash.
+    "ExpectedModelId": null,
+
+    // Idle shutdown and start-up budget. Both must be positive.
+    "IdleTimeoutMinutes": 15,
+    "StartupTimeoutSeconds": 60,
+
+    // Interface the child process binds. null takes the pass-through section's Host, otherwise 127.0.0.1.
+    "Host": null
+  },
+
+  // Handed to the child process verbatim; Office never interprets these. Model is the one exception: it is
+  // overwritten with the absolute path Office resolved, and that override is reported as a warning.
+  "Spire.Office.EdgeAI": {
+    "Engine": "gguf",
+    "Threads": 0,
+    "Batching": true,
+    "MaxConcurrency": 4
+  }
+}

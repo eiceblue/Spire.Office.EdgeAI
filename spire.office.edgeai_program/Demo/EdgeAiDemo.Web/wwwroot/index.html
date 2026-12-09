@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Spire.Office.EdgeAI — Local AI Document Assistant</title>
+<link rel="stylesheet" href="css/site.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="logo">S</span>
+      <div class="brand-text">
+        <h1>Spire.Office.EdgeAI</h1>
+        <p>100% private, local AI processing for Office files</p>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <a class="pill pill-local" href="https://www.e-iceblue.com/introduce/Spire.Office.EdgeAI.html"
+         target="_blank" rel="noreferrer" title="Read more about Spire.Office.EdgeAI">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v6a1 1 0 1 1-2 0V6.4l-8.3 8.3a1 1 0 0 1-1.4-1.4L17.6 5H14a1 1 0 0 1-1-1Z"/><path d="M5 6a1 1 0 0 1 1-1h4a1 1 0 1 1 0 2H7v10h10v-3a1 1 0 1 1 2 0v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6Z"/></svg>
+        Learn more
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ------------------------------------------------------------------ license -->
+<section class="license-bar">
+  <div class="license-inner">
+    <div class="license-label">
+      <span class="license-title">Set license key</span>
+    </div>
+
+    <div class="license-controls">
+      <span class="license-tag">Activation Product:</span>
+      <div class="seg" id="licenseProducts" role="group" aria-label="Activation product"></div>
+      <div class="license-input-wrap">
+        <input id="licenseKey" type="password" autocomplete="off" spellcheck="false"
+               placeholder="Paste your license key…" />
+        <button class="ghost-btn" id="licenseToggle" type="button" title="Show or hide the key">Show</button>
+      </div>
+      <button class="primary-btn compact" id="licenseApply" type="button">Apply</button>
+    </div>
+
+    <p class="license-status" id="licenseStatus" role="status"></p>
+    <p class="license-note">
+      Paste a Spire product license key to remove the evaluation watermark. If not set, you can also
+      experience the following features, but the result document will have an evaluation warning message.
+    </p>
+  </div>
+</section>
+
+<!-- ---------------------------------------------------------------------- tabs -->
+<nav class="tabs" role="tablist" aria-label="Product">
+  <div class="tabs-inner" id="tabs"></div>
+</nav>
+
+<!-- --------------------------------------------------------------------- main -->
+<main class="workspace">
+
+  <section class="panel step-panel action-panel">
+    <header class="step-head">
+      <div>
+        <h2>Choose an action</h2>
+        <p class="step-hint">
+          You will see the key API code before anything runs. In the networked environment, the
+          first run will automatically download the model, which may take some time. If you are in
+          an offline environment, please refer to Demo/README.md "Offline Environment Model
+          Configuration".
+        </p>
+      </div>
+    </header>
+
+    <div class="sample-strip">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 1.5V8h4.5L14 3.5ZM8 11h8v2H8v-2Zm0 4h8v2H8v-2Z"/></svg>
+      <span>Built-in sample: <a class="sample-link" id="sampleName" href="/api/sample/doc"
+            download="sample.docx" title="Download this sample document">sample.docx</a>
+        <span class="sample-kind" id="sampleKind">· Word document (.docx)</span></span>
+    </div>
+
+    <div class="actions" id="actions"></div>
+  </section>
+
+</main>
+
+<!-- -------------------------------------------------------------------- modal -->
+<div class="modal-mask hidden" id="modalMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header class="modal-head">
+      <h3 id="modalTitle">—</h3>
+      <button class="icon-btn" id="modalClose" title="Close">✕</button>
+    </header>
+
+    <div class="modal-body">
+      <section class="block">
+        <div class="block-head">
+          <h4>Key API code</h4>
+          <button class="ghost-btn" id="copyCode" type="button">Copy</button>
+        </div>
+        <pre class="code"><code id="codeBlock"></code></pre>
+      </section>
+
+      <section class="block" id="paramsBlock">
+        <h4>Options</h4>
+        <div id="params"></div>
+      </section>
+
+      <section class="block status-block">
+        <div class="status-line">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Ready</span>
+          <span class="elapsed" id="statusElapsed"></span>
+        </div>
+        <button class="primary-btn" id="runBtn" type="button">Run</button>
+      </section>
+
+      <section class="block hidden" id="resultBlock">
+        <h4>Result</h4>
+        <p class="license-warn hidden" id="licenseWarn">
+          <strong>Evaluation watermark:</strong> no license key is applied to this product, so the
+          generated file still carries it. Paste a key in the license bar above and run again to
+          get a clean file.
+        </p>
+        <div class="result-meta" id="resultMeta"></div>
+        <pre class="preview hidden" id="resultPreview"></pre>
+        <div class="result-actions">
+          <a class="primary-btn" id="downloadBtn" href="#" download>Download result</a>
+        </div>
+      </section>
+
+      <section class="block hidden" id="errorBlock">
+        <h4>Something went wrong</h4>
+        <p class="error-text" id="errorText"></p>
+        <details>
+          <summary>Show full exception</summary>
+          <pre class="preview" id="errorDetail"></pre>
+        </details>
+      </section>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p>
+      If you'd like to remove the evaluation message from the generated documents and get rid of
+      the function limitations, please
+      <a href="https://www.e-iceblue.com/TemLicense.html" target="_blank" rel="noreferrer">request a 30-day trial license</a>
+      for yourself, or contact
+      <a href="mailto:sales@e-iceblue.com">sales@e-iceblue.com</a>. If you have any technical
+      issues, you can also contact us through this email.
+    </p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

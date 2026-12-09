@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <!-- Raw string literals in Program.cs need C# 11; the net6.0 default is C# 10. -->
+    <LangVersion>11.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);NU1701;NETSDK1138</NoWarn>
+    <!-- Paths are relative to this project, so the whole release folder can be copied anywhere.
+         Forward slashes keep the same file working on Windows and on Linux (MSBuild accepts both).
+         The EdgeAI 11.11.0 net6.0 assemblies come from BIN/NET6.0; the Spire product assemblies
+         come from NuGet. -->
+    <EdgeAiPackageDir>$(MSBuildThisFileDirectory)../../BIN/NET6.0</EdgeAiPackageDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="9.1.0-preview.1.25064.3" />
+    <PackageReference Include="Spire.Doc" Version="14.11.5" />
+    <PackageReference Include="Spire.PDF" Version="12.12.7" />
+    <PackageReference Include="Spire.Presentation" Version="11.11.1" />
+    <PackageReference Include="Spire.XLS" Version="16.11.2" />
+    <!-- SkiaSharp / HarfBuzzSharp come in transitively from the Spire packages;
+         System.Text.Json 8.0.5 comes in transitively from Microsoft.Extensions.AI.Abstractions. -->
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Spire.Office.EdgeAI">
+      <HintPath>$(EdgeAiPackageDir)\Spire.Office.EdgeAI.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Spire.Office.EdgeAI.Core">
+      <HintPath>$(EdgeAiPackageDir)\Spire.Office.EdgeAI.Core.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The built-in sample documents every action runs on; visitors never upload a file. -->
+    <Content Include="Data/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
